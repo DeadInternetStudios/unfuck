@@ -66,7 +66,7 @@ async function httpStep(step, url, jar, saved) {
   if (jar.size && !headers.cookie) headers.cookie = [...jar].map(([k, v]) => k + '=' + v).join('; ');
   let response;
   try { response = await fetch(url + where, { method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(30_000) }); }
-  catch (error) { return { trouble: `${step.http} got no answer (${error.cause?.code ?? error.message})`, result: { status: 'no answer' }, raw: {} }; }
+  catch (error) { return { trouble: `${step.http} got no answer (${error.cause?.code ?? error.message})`, result: { status: 'no answer' } }; }
   const bytes = Buffer.from(await response.arrayBuffer());
   const type = (response.headers.get('content-type') ?? '').split(';')[0];
   const cookies = response.headers.getSetCookie().map((line) => {
@@ -82,7 +82,7 @@ async function httpStep(step, url, jar, saved) {
   else if (/^text\/|javascript|xml|^$/.test(type)) parsed = bytes.toString();
   else parsed = { bytes: bytes.length, sha256: hash(bytes) };
   const result = { status: response.status, type, location: response.headers.get('location'), cookies, body: parsed };
-  const raw = { ...result, body: parsed, headers: Object.fromEntries(response.headers) };
+  const raw = { ...result, headers: Object.fromEntries(response.headers) };
   for (const [name, at] of Object.entries(step.save ?? {})) {
     const value = pick(raw, at);
     if (value === undefined || value === null) return { trouble: `${step.http} answered ${response.status} and there was no ${at} to save as ${name}`, result };
@@ -99,15 +99,12 @@ async function runStep(step, dir, app, saved) {
   return { trouble: done.code === 127 || done.code === 9009 ? `there is no such command: ${step.run}` : done.code === 'timed out' ? `${step.run} never finished` : null, result };
 }
 
-// Run every flow once in a throwaway copy. With a baseline it can stop at the first difference, which is all sabotage needs.
-export async function runFlows(root, spec, { commit = null, copy = null, browser: shared = null, until = null, strict = false } = {}) {
+// Run every flow once in a throwaway copy. "until" sees each step and can stop the run, which is all sabotage needs. The caller owns the browser.
+export async function runFlows(root, spec, { commit = null, copy = null, browser = null, until = null, strict = false } = {}) {
   const place = copy ?? await makeCopy(root, spec.app, commit);
-  const wantsPage = spec.flows.some((f) => f.steps.some((s) => stepKind(s) === 'page'));
   let app;
-  let browser = shared;
   try {
     app = await startApp(spec.app ?? {}, place.dir);
-    if (wantsPage && !browser) browser = await openBrowser(root);
     const places = [[place.dir, '<app>'], [app.url, '<url>'], [app.url?.replace(/^https?:\/\//, ''), '<host>']];
     const out = [];
     for (const flow of spec.flows) {
@@ -123,7 +120,7 @@ export async function runFlows(root, spec, { commit = null, copy = null, browser
           if (done.trouble && strict) throw new WontReplay(`"${flow.name}": ${done.trouble}. Fix the flow, not the app: it has to describe what the app does today.${app.log?.() ? '\nThe app said:\n' + app.log().trim().slice(-800) : ''}`);
           if (done.trouble) done.result.trouble = done.trouble;
           steps.push({ name: stepName(step), result: scrub(done.result, places), shot: step.looks === false ? null : done.shot ?? null });
-          if (until && await until(out.length, steps.length - 1, steps.at(-1), browser)) return { stopped: { flow: flow.name, step: stepName(step) }, flows: out };
+          if (until && await until(out.length, steps.length - 1, steps.at(-1))) return { flows: out };
         }
       } finally { await tab?.close().catch(() => {}); }
       out.push({ name: flow.name, steps });
@@ -131,7 +128,6 @@ export async function runFlows(root, spec, { commit = null, copy = null, browser
     return { flows: out };
   } finally {
     await app?.stop();
-    if (browser && !shared) await browser.close().catch(() => {});
     if (!copy) place.remove();
   }
 }
