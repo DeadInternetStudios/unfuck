@@ -12,7 +12,7 @@ const KNOWN = { http: ['http', 'json', 'form', 'body', 'headers', 'save'], run: 
 export const MOVED = 0.0005; // 0.05% of the pixels: a hair of antialiasing passes, a missing button does not
 
 export const stepKind = (step) => ('http' in step ? 'http' : 'run' in step ? 'run' : PAGE.some((k) => k in step) ? 'page' : null);
-export function stepName(step) {
+function stepName(step) {
   if ('http' in step) return step.http;
   if ('run' in step) return step.run;
   return PAGE.filter((k) => k in step).map((k) => `${k} ${k === 'fill' ? Object.keys(step.fill).join(', ') : step[k]}`).join(', ');
@@ -137,7 +137,7 @@ export async function runFlows(root, spec, { commit = null, copy = null, browser
 }
 
 export const shotFile = (dir, f, s) => path.join(dir, 'shots', `${f}-${s}.png`);
-export async function compareStep(want, step, shot, browser) {
+async function compareStep(want, step, shot, browser) {
   const found = diff(want.result, step.result);
   if (want.looks && shot) {
     const moved = step.shot ? await pixelsMoved(browser, shot, step.shot) : 1;

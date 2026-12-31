@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const SKIP_DIR = new Set(['node_modules', '.git', '.unfuck', 'dist', 'build', 'out', 'coverage', 'vendor', 'third_party', '__pycache__', '.next', '.nuxt', '.svelte-kit', '.output', '.venv', 'venv', '.turbo', '.vercel']);
 const LOCKS = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|poetry\.lock|uv\.lock|Cargo\.lock|composer\.lock|Gemfile\.lock|go\.sum)$/;
-export const CODE = /\.(m?[jt]s|c[jt]s|[jt]sx|vue|svelte|astro|py|rb|php|go|java|kt|swift|cs|rs|dart)$/i;
+const CODE = /\.(m?[jt]s|c[jt]s|[jt]sx|vue|svelte|astro|py|rb|php|go|java|kt|swift|cs|rs|dart)$/i;
 export const SCRIPT = /\.(m?[jt]s|c[jt]s|[jt]sx|vue|svelte|astro)$/i;
 export const TEST = /(^|\/)(tests?|test-d|testing|testdata|__tests__|specs?|e2e|cypress|__mocks__|fixtures|bench|benchmarks?)\/|\.(test|spec|stories|cy)\.[^/]+$|(^|\/)(test_[^/]+|[^/]+_test)\.(py|go|rb)$/i;
 

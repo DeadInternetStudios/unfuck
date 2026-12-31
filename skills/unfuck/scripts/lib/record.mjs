@@ -6,7 +6,7 @@ import { checkSpec, MOVED, runFlows, shotFile, stepKind } from './flows.mjs';
 import { FLOWS, hash, stateDir } from './git.mjs';
 import { Oops } from './words.mjs';
 
-export function readSpec(root) {
+function readSpec(root) {
   const file = path.join(root, FLOWS);
   if (!fs.existsSync(file)) throw new Oops(`There is no ${FLOWS}. Run "unfuck init" for a starter.`);
   const text = fs.readFileSync(file, 'utf8');

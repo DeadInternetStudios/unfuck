@@ -28,7 +28,7 @@ const BREAKS = [
   ['answers with the wrong status', /\b(40[0-9]|422|500)\b/, () => '200'],
 ];
 
-export function plan(root, max) {
+function plan(root, max) {
   const dead = new Set(scan(root).signals.find((s) => s.id === 'dead').top.map((f) => f.file));
   const byFile = new Map();
   for (const { file, lines, code, test } of readSources(root)) {

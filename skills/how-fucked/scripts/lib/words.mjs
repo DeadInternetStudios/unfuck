@@ -1,7 +1,6 @@
 // Every line the tool prints goes through say(), so boss mode has one switch.
 let boss = process.env.UNFUCK_BOSS === '1';
 export const setBoss = (on) => { boss = on; };
-export const isBoss = () => boss;
 
 const CLEAN = [
   [/\bclusterfuck\b/gi, 'tangle'],

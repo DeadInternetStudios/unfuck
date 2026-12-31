@@ -87,7 +87,7 @@ export async function rerecord(root, { drop = false } = {}) {
   if (keptSteps(state).length && (await runCheck(root)).length) throw new Oops('The new flows caught something an EARLIER step broke. Find it in "git log", revert it with "git revert <commit>", and run "unfuck check" again.');
 }
 
-export function problemText(problems) {
+function problemText(problems) {
   return problems.slice(0, 8).map((p) => `  ${p.flow} > ${p.step}\n${p.found.slice(0, 5).map((d) => `    ${d.where || 'answer'}\n      was  ${d.was}\n      now  ${d.now}`).join('\n')}${p.found.length > 5 ? `\n    and ${p.found.length - 5} more` : ''}`).join('\n') + (problems.length > 8 ? `\n  and ${plural(problems.length - 8, 'more step')}` : '');
 }
 

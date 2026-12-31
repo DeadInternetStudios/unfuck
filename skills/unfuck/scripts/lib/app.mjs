@@ -5,13 +5,13 @@ import { Oops } from './words.mjs';
 const WIN = process.platform === 'win32';
 const KEEP = ['PATH', 'Path', 'HOME', 'USERPROFILE', 'SystemRoot', 'SYSTEMROOT', 'ComSpec', 'PATHEXT', 'APPDATA', 'LOCALAPPDATA', 'ProgramFiles', 'TMPDIR', 'TEMP', 'TMP', 'LANG', 'SHELL', 'USER', 'LOGNAME'];
 
-export const freePort = () => new Promise((resolve, reject) => {
+const freePort = () => new Promise((resolve, reject) => {
   const server = net.createServer().once('error', reject);
   server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
 });
 
 // The app does not inherit your shell's variables, so a DATABASE_URL exported last Tuesday cannot send test signups to production.
-export function makeEnv(extra = {}, port = '') {
+function makeEnv(extra = {}, port = '') {
   const env = {};
   for (const name of KEEP) if (process.env[name] !== undefined) env[name] = process.env[name];
   Object.assign(env, { TZ: 'UTC', NO_COLOR: '1', FORCE_COLOR: '0' }, port ? { PORT: String(port) } : {});
