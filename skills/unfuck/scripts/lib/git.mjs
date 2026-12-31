@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { IGNORE } from './ignore.mjs';
 import { Oops } from './words.mjs';
 
 export const git = (root, args, options = {}) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], ...options });
@@ -16,6 +17,8 @@ export function findRoot(cwd) {
 // State lives inside .git: outside the files being cleaned, so no edit, revert or commit touches it.
 export const stateDir = (root) => path.resolve(root, git(root, ['rev-parse', '--git-path', 'unfuck']).trim());
 export const FLOWS = '.unfuck/flows.json';
+
+export const ignoreHash = (root) => { const file = path.join(root, IGNORE); return fs.existsSync(file) ? hash(fs.readFileSync(file)) : null; };
 
 export function readState(root) {
   const file = path.join(stateDir(root), 'state.json');
@@ -42,6 +45,7 @@ export function checkSeal(root, state) {
     throw new Oops(`${FLOWS} changed after it was recorded. Nice try. Run "unfuck record" to record the new flows against the ORIGINAL code.`);
   }
   if (!fs.existsSync(base) || hash(fs.readFileSync(base)) !== state.baselineHash) throw new Oops('The recording was edited. Run "unfuck record" to make an honest one.');
+  if (ignoreHash(root) !== state.ignoreHash) throw new Oops(`${IGNORE} changed in the middle of a run, so before and after would not count the same things. Put it back with "git checkout -- ${IGNORE}", or "unfuck bail" and start again.`);
   return { spec: JSON.parse(fs.readFileSync(flows, 'utf8')), baseline: JSON.parse(fs.readFileSync(base, 'utf8')) };
 }
 export function needState(root) {

@@ -166,3 +166,26 @@ test('commands are compared by output and files, and bail goes home', (t) => {
   assert.equal(p.run(['bail']).code, 0);
   assert.equal(p.git('branch', '--show-current'), 'main');
 });
+
+test('.unfuckignore is committed at the start, locked during the run and named in the report', (t) => {
+  const p = project(t, { ...SHOP, 'demo/old.js': 'export const a = 1 === 2;\n' });
+  p.write({ '.unfuck/flows.json': FLOWS, '.unfuckignore': 'demo/  # nothing in the shop loads it\n' });
+  const r = p.run(['start']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /demo\/ {2}1 file: nothing in the shop loads it/);
+  assert.equal(p.git('status', '--porcelain'), '');
+  assert.doesNotMatch(p.run(['sabotage', '--max', '20']).out, /demo\//, 'no bugs planted where nobody looks');
+  p.write({ '.unfuckignore': 'demo/  # nothing in the shop loads it\ntotal.js  # this one is ugly as hell\n' });
+  assert.match(p.run(['step', 'hide the mess']).out, /changed in the middle of a run/);
+  p.git('checkout', '--', '.unfuckignore');
+  const { out } = p.run(['report']);
+  assert.match(out, /demo\/, left out of the score and the cleanup\. The reason: nothing in the shop loads it/);
+  assert.doesNotMatch(out, /did not go through/);
+});
+
+test('sabotage reaches code in a scripts folder, except the one at the top', (t) => {
+  const p = started(t, { flows: [{ name: 'Say it', steps: [{ run: 'node tool/scripts/say.js' }] }] }, { 'tool/scripts/say.js': 'console.log(2 + 2);\nprocess.exitCode = 1 === 1 ? 0 : 1;\n', 'scripts/release.js': 'const a = 1 === 1;\nexport default a;\n' });
+  const { out } = p.run(['sabotage', '--max', '20']);
+  assert.match(out, /caught +tool\/scripts\/say\.js/);
+  assert.doesNotMatch(out, /scripts\/release\.js/);
+});

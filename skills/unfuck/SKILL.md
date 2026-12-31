@@ -24,13 +24,33 @@ The tool is `scripts/unfuck.mjs` in this skill's folder. Call it by its full pat
 5. **Never merge, push or deploy.** The work stays on its own branch until the user takes it.
 6. **Swear at the code, never at the person.** Match the tool's tone: short, plain, sweary. If the user asks for boss mode, or this is clearly for work, add `--boss` to every command and keep your own words clean.
 
-## 1. Look
+## 1. What should we give a fuck about?
 
-Run `unfuck score --all`. Show the user the score and its roast, then keep going without waiting. If it reports secrets, say so right away in plain words: which file, which service, and that the key has to be replaced at the provider, because deleting it from the code does not remove it from git history. Never print the key.
+Answer this at the start of **every** run, before you show a score. If there is a `.unfuckignore` from last time, it is an old opinion: check every line again, drop the ones that stopped being true, add what is new.
+
+Run `unfuck score --all` and look at where the mess is. Something matters if people who use the app would feel it, or if somebody has to change that code. Leave out what does not:
+
+- assets, demos, samples and old experiments that no part of the app loads
+- code that a tool writes, or copies from somewhere else
+
+Search for the name before you call something unused. Then write `.unfuckignore` in the project root, one path a line, each with its reason. `*` and `**` work:
+
+```text
+assets/old-mockups/  # nothing in the app loads these
+src/generated/  # written by the build, nobody edits it
+```
+
+**Being ugly is not a reason to leave something out, and neither is being hard to clean.** A dead file in the middle of the app is mess, so it stays in. In doubt, it stays in. No such folders? Then write no file. When the score says that code mentions something you left out, go and look: put it back in, or be sure. Leaked keys count everywhere, whatever the file says.
+
+Tell the user in one line what you left out and why. After `unfuck start` the file is locked until the run is over.
+
+## 2. Look
+
+Run `unfuck score --all` again. Show the user the score and its roast, then keep going without waiting. If it reports secrets, say so right away in plain words: which file, which service, and that the key has to be replaced at the provider, because deleting it from the code does not remove it from git history. Never print the key.
 
 Read how the app starts, its routes or commands, and its data. If there is no git repo or there are unsaved changes, stop and ask for one thing: permission to commit what is there.
 
-## 2. Write down what it does
+## 3. Write down what it does
 
 Run `unfuck init`, then replace the starter in `.unfuck/flows.json` with what people really do in this app. [references/flows.md](references/flows.md) has the format. Cover, in this order:
 
@@ -46,7 +66,7 @@ Then `unfuck start`. If a flow fails here, the flow is wrong, not the app. Fix t
 
 Cannot run the app at all without live services? Say so, give the score, and stop. Cleaning without a replay is how it got like this.
 
-## 3. Check the proof
+## 4. Check the proof
 
 Run `unfuck sabotage`. It breaks copies of the app and shows which bugs your flows missed. For every `MISSED` line that a user could reach, add a flow or a step that would notice, then `unfuck record` and `unfuck sabotage --missed`, which replants only the ones that got away. Add to the end of a flow or write a new one: changing an old step throws away the sabotage result.
 
@@ -56,7 +76,7 @@ Finish with one `unfuck sabotage --max 20`. That is plenty; more takes long and 
 
 For parts no flow reaches, like a payment webhook or an email, run `unfuck note --unchecked "Stripe webhook"` and keep your hands off that code.
 
-## 4. Clean, one small step at a time
+## 5. Clean, one small step at a time
 
 Work from the score, biggest first, usually in this order:
 
@@ -77,7 +97,7 @@ After each one: `unfuck step "what you did, in words the user understands"`.
 
 Stop when the next step would not make the code easier to change. A zero is not the goal.
 
-## 5. The receipt
+## 6. The receipt
 
 Run `unfuck report`. It replays everything once more and writes `.unfuck/REPORT.md` and `.unfuck/card.svg`. Then tell the user, in at most ten lines and without file names they never heard of:
 

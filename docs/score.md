@@ -23,6 +23,8 @@ Each kind has a cap, and the caps add up to 100. The first bit of mess costs the
 
 Small projects are measured as if they had 300 lines for shares and 1,000 for rates, so ten lines with one `console.log` is not a catastrophe. Tests, generated files, lock files and vendored folders stay out.
 
+So does whatever `.unfuckignore` names: one path a line from the project root, `*` and `**` allowed, and a reason after ` # `. A line without a reason is refused. The score lists every line, says when one matches nothing, and names the first place in the code that mentions a path you left out. A file that is left out can still keep another one alive, and a leaked key in it still counts.
+
 | Score | Name |
 |---|---|
 | 0 to 9 | Suspiciously clean |
@@ -41,6 +43,7 @@ Measured with version 0.1.0 on 31 December 2026, on the newest commit of each pr
 | [Express](https://github.com/expressjs/express) at `2b40687` | 4,227 | 9 |
 | [Memos](https://github.com/usememos/memos) at `2f20b8d` | 114,691 | 12 |
 | [Ky](https://github.com/sindresorhus/ky) at `1feef4d` | 4,012 | 17 |
+| Unfuck itself, without [what it leaves out](../.unfuckignore) | 2,280 | 18 |
 | [Flask](https://github.com/pallets/flask) at `49943b5` | 8,051 | 19 |
 | [Excalidraw](https://github.com/excalidraw/excalidraw) at `65d0ecd` | 162,387 | 21 |
 | [Taxonomy](https://github.com/shadcn-ui/taxonomy) at `298a885` | 7,074 | 24 |

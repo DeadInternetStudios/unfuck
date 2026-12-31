@@ -6,14 +6,15 @@ import { WontStart } from './app.mjs';
 import { card } from './card.mjs';
 import { TEST } from './files.mjs';
 import { check } from './flows.mjs';
-import { branchOf, changes, checkSeal, FLOWS, git, headOf, needState, readState, stateDir, writeState } from './git.mjs';
+import { branchOf, changes, checkSeal, FLOWS, git, headOf, ignoreHash, needState, readState, stateDir, writeState } from './git.mjs';
+import { IGNORE, leftOutText } from './ignore.mjs';
 import { record } from './record.mjs';
 import { sabotage } from './sabotage.mjs';
 import { scan } from './scan.mjs';
 import { level, Oops, plural, print, say } from './words.mjs';
 
 const LOCKS = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock'];
-const NOT_CODE = /^\.unfuck\/|(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|uv\.lock)$/;
+const NOT_CODE = /^\.unfuck(\/|ignore$)|(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|poetry\.lock|uv\.lock)$/;
 const tidy = (text) => text.replace(/\s+/g, ' ').trim();
 
 const STARTER = {
@@ -39,7 +40,7 @@ export function init(root) {
 }
 
 const keptSteps = (state) => state.steps.filter((s) => s.kept);
-const outside = (list) => list.filter((entry) => !entry.slice(3).startsWith('.unfuck/'));
+const outside = (list) => list.filter((entry) => !/^\.unfuck(\/|ignore$)/.test(entry.slice(3)));
 
 export async function start(root) {
   const old = readState(root);
@@ -55,9 +56,11 @@ export async function start(root) {
   for (let n = 2; git(root, ['branch', '--list', branch]).trim(); n++) branch = `unfuck/${day}-${n}`;
   git(root, ['switch', '-c', branch]);
   const before = scan(root);
-  writeState(root, { version: 1, base, from, branch, startedAt: new Date().toISOString(), before: { score: before.score, lines: before.lines, files: before.files }, flowsHash: done.flowsHash, baselineHash: done.baselineHash, names: done.names, recorded: done.spec, flows: done.flows, flowSteps: done.steps, restless: done.restless, dropped: [], steps: [], notes: [], unchecked: [], excused: [], sabotage: null });
+  writeState(root, { version: 1, base, from, branch, startedAt: new Date().toISOString(), before: { score: before.score, lines: before.lines, files: before.files }, flowsHash: done.flowsHash, baselineHash: done.baselineHash, ignoreHash: ignoreHash(root), names: done.names, recorded: done.spec, flows: done.flows, flowSteps: done.steps, restless: done.restless, dropped: [], steps: [], notes: [], unchecked: [], excused: [], sabotage: null });
+  if (changes(root).some((entry) => entry.slice(3) === IGNORE)) git(root, ['add', '-A', '--', IGNORE]);
   commitFlows(root, 'unfuck: write down how it works today');
   print(`Recorded ${plural(done.flows, 'flow')}, ${plural(done.steps, 'step')}. ${done.restless ? plural(done.restless, 'value changes', 'values change') + ' on every run, so only the type is compared.' : 'Every value holds still between runs.'}`);
+  if (before.leftOut.length) print(leftOutText(before.leftOut).join('\n').trimEnd());
   print(`Score before: ${before.score}/100, ${level(before.score).toLowerCase()}. You are on ${branch}; ${from || 'your old commit'} is untouched.`);
   print('Next: "unfuck sabotage", to find out if these flows would notice a broken app.');
 }
@@ -211,10 +214,11 @@ export async function report(root) {
   const goneFiles = git(root, ['diff', '--diff-filter=D', '--name-only', '--no-renames', '-z', state.base, 'HEAD']).split('\0').filter(Boolean);
   const goneTests = goneFiles.filter((f) => TEST.test(f));
   const kept = keptSteps(state);
-  const outsideSteps = git(root, ['rev-list', state.base + '..HEAD']).split('\n').filter((c) => c && !kept.some((k) => k.commit === c)).length - git(root, ['log', '--format=%s', state.base + '..HEAD', '--', FLOWS]).split('\n').filter(Boolean).length;
+  const outsideSteps = git(root, ['rev-list', state.base + '..HEAD']).split('\n').filter((c) => c && !kept.some((k) => k.commit === c)).length - git(root, ['log', '--format=%s', state.base + '..HEAD', '--', FLOWS, IGNORE]).split('\n').filter(Boolean).length;
   const s = state.sabotage;
   const gaps = [
     'Whether the app was right before. Old bugs were recorded and kept, on purpose',
+    ...now.leftOut.map((e) => `${e.path}, left out of the score and the cleanup. The reason: ${e.reason}`),
     ...state.unchecked,
     ...(!s ? ['How good these flows are. Nobody ran "unfuck sabotage"'] : gotAway(s.missed)),
     ...state.excused.map((e) => `${e.place}, where a planted bug went unnoticed. The excuse: ${e.reason}`),

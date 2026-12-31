@@ -13,4 +13,4 @@ Found a hole? [Report it privately](https://github.com/DeadInternetStudios/unfuc
 
 ## What the seal is worth
 
-The flows and the recording are hashed, so an agent cannot quietly edit them to get a pass. An agent that sets out to forge the hash as well can. It stops a lazy cheat, not a determined one.
+The flows, the recording and `.unfuckignore` are hashed, so an agent cannot quietly edit them to get a pass. An agent that sets out to forge the hash as well can. It stops a lazy cheat, not a determined one.

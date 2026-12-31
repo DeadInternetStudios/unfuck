@@ -2,6 +2,7 @@
 // Every signal is counted from the text. The formula is at the bottom and docs/score.md explains it.
 import path from 'node:path';
 import { readSources, SCRIPT } from './files.mjs';
+import { leaveOut } from './ignore.mjs';
 
 const WINDOW = 6;
 const LONG_FILE = 500;
@@ -64,7 +65,7 @@ const ENTRY_NAME = /^(index|main|app|_app|_document|server|cli|page|layout|route
 const ENTRY_DIR = /(^|\/)(pages|routes|api|functions|migrations|commands|management|scripts|bin|public|static|examples?|supabase|prisma|netlify|plugins|composables|\.[^/]+)\//i;
 function deadFiles(all) {
   const stemOf = (file) => path.posix.basename(file).replace(/\.[^.]+$/, '');
-  const candidates = new Set(all.filter((s) => (SCRIPT.test(s.file) || s.file.endsWith('.py')) && !s.test && !ENTRY_NAME.test(stemOf(s.file)) && (!ENTRY_DIR.test(s.file) || GRAVE.test(stemOf(s.file)))).map((s) => s.file));
+  const candidates = new Set(all.filter((s) => !s.out && (SCRIPT.test(s.file) || s.file.endsWith('.py')) && !s.test && !ENTRY_NAME.test(stemOf(s.file)) && (!ENTRY_DIR.test(s.file) || GRAVE.test(stemOf(s.file)))).map((s) => s.file));
   // import('./exporters/' + name) can reach every file in that folder, so all of them are alive.
   for (const s of all.filter((x) => x.code)) {
     // A star only counts inside a call that loads files. Tailwind and test configs name folders with stars too, and load nothing.
@@ -96,10 +97,10 @@ function deadFiles(all) {
 }
 
 const GRAVE = /^(old|backup|bak|deprecated|unused|temp|tmp)$|[-_. ](old|older|backup|bak|copy|copy\d+|deprecated|unused|temp|tmp|final|final\d+|fixed|orig|original|legacy|new|improved|enhanced|v[2-9]|working)$|(Old|Backup|Copy|Deprecated|Unused|Temp|Final|Fixed|Legacy|New|Improved|Enhanced|V[2-9])$|^(app|index|main|utils?|helpers?|page|server|styles?|component)[2-9]$| copy( \d+)?$/;
-const graveyard = (all) => all.filter((s) => (s.code && !s.test && !/api[-_.]?v\d/i.test(s.file) && GRAVE.test(path.posix.basename(s.file).replace(/\.[^.]+$/, ''))) || /\.(bak|old|orig|backup)$/i.test(s.file)).map((s) => at(s.file, 1));
+const graveyard = (all) => all.filter((s) => !s.out && ((s.code && !s.test && !/api[-_.]?v\d/i.test(s.file) && GRAVE.test(path.posix.basename(s.file).replace(/\.[^.]+$/, ''))) || /\.(bak|old|orig|backup)$/i.test(s.file))).map((s) => at(s.file, 1));
 
 const DROPPING = /(^|\/)[^/]*(SUMMARY|IMPLEMENTATION|_COMPLETE|COMPLETED|FIXES|FIX_|_FIX|_GUIDE|QUICK_?START|CHECKLIST|_STATUS|_REPORT|_PLAN|PHASE_?\d|MIGRATION_|REFACTOR|DEBUG_|_NOTES|BEFORE_AFTER)[^/]*\.(md|txt)$/;
-const droppings = (all) => all.filter((s) => DROPPING.test(s.file) && !/^(docs|\.github)\//.test(s.file)).map((s) => at(s.file, 1));
+const droppings = (all) => all.filter((s) => !s.out && DROPPING.test(s.file) && !/^(docs|\.github)\//.test(s.file)).map((s) => at(s.file, 1));
 
 const JOBS = {
   'calling an API': ['axios', 'got', 'node-fetch', 'ky', 'superagent', 'request', 'cross-fetch', 'isomorphic-fetch'],
@@ -123,7 +124,7 @@ const QUIET_DEPS = /^(@types\/|eslint|prettier|babel|@babel\/)|^(react|react-dom
 function packages(all) {
   const crowded = [];
   const unused = [];
-  for (const pkg of all.filter((s) => path.posix.basename(s.file) === 'package.json')) {
+  for (const pkg of all.filter((s) => !s.out && path.posix.basename(s.file) === 'package.json')) {
     let json;
     try { json = JSON.parse(pkg.text); } catch { continue; }
     const deps = Object.keys(json.dependencies ?? {});
@@ -170,6 +171,7 @@ function lineSignals(sources) {
 
 const SECRET = /\b(sk-(?:proj-|ant-|live-)?[A-Za-z0-9_-]{24,}|sk_live_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|xox[baprs]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/;
 const ENV_SECRET = /^\s*(?:export\s+)?(?!NEXT_PUBLIC_|VITE_|REACT_APP_|EXPO_PUBLIC_)\w*(SECRET|TOKEN|PASSWORD|PRIVATE|API_?KEY|DATABASE_URL|MONGO\w*_URI)\w*\s*=\s*["']?[^\s"'#]{8,}/i;
+// A leaked key is a leaked key, also in a folder nobody gives a fuck about.
 function secrets(all) {
   const out = [];
   for (const s of all) {
@@ -188,7 +190,8 @@ const curve = (most, amount, scale) => most * (1 - Math.exp(-amount / scale));
 
 export function scan(root) {
   const all = readSources(root);
-  const code = all.filter((s) => s.code && !s.test);
+  const leftOut = leaveOut(root, all);
+  const code = all.filter((s) => s.code && !s.test && !s.out);
   const total = code.reduce((n, s) => n + s.lines.filter((l) => l.trim()).length, 0);
   // A tiny project gets a floor, so one console.log in ten lines is not a catastrophe.
   const share = Math.max(total, 300);
@@ -219,5 +222,5 @@ export function scan(root) {
     { id: 'logs', label: 'console.log confetti', most: 3, count: per.logs.length, points: curve(3, per.logs.length / perK, 5), top: per.logs },
     { id: 'commented', label: 'Commented-out code, in lines', most: 3, count: per.commented.length, points: curve(3, per.commented.length / share, 0.02), top: per.commented },
   ];
-  return { score: Math.round(signals.reduce((n, s) => n + s.points, 0)), lines: total, files: code.length, signals };
+  return { score: Math.round(signals.reduce((n, s) => n + s.points, 0)), lines: total, files: code.length, leftOut, signals };
 }

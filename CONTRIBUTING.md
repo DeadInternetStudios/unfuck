@@ -23,6 +23,7 @@ npm run lint
 | `skills/unfuck/` | The skill, and the whole tool in `scripts/`. It has no dependencies. Keep it that way |
 | `skills/how-fucked/` | The score by itself. `scripts/lib/` is copied from the other skill by `npm run sync`, because a skill folder has to work alone |
 | `examples/shitshow/` | A small app, wrecked on purpose. Do not clean it up |
+| `.unfuckignore` | What our own score leaves out. If the score moves, change the number in the README and in `docs/score.md` |
 | `scripts/art/` | The drawings |
 | `test/` | `node --test`. A new rule needs a test that breaks it |
 

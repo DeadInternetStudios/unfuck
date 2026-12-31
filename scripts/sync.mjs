@@ -18,7 +18,7 @@ function put(file, text) {
   fs.writeFileSync(full, text);
 }
 
-for (const name of ['card', 'card-art', 'files', 'roast', 'scan', 'score', 'words']) put(`skills/how-fucked/scripts/lib/${name}.mjs`, read(`skills/unfuck/scripts/lib/${name}.mjs`));
+for (const name of ['card', 'card-art', 'files', 'ignore', 'roast', 'scan', 'score', 'words']) put(`skills/how-fucked/scripts/lib/${name}.mjs`, read(`skills/unfuck/scripts/lib/${name}.mjs`));
 for (const skill of ['unfuck', 'how-fucked']) put(`skills/${skill}/SKILL.md`, read(`skills/${skill}/SKILL.md`).replace(/^ {2}version: ".*"$/m, `  version: "${version}"`));
 put('skills/unfuck/scripts/unfuck.mjs', read('skills/unfuck/scripts/unfuck.mjs').replace(/^const VERSION = '.*';$/m, `const VERSION = '${version}';`));
 

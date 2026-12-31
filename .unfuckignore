@@ -1,0 +1,3 @@
+# What should we give a fuck about? Not this. Checked again on every run.
+examples/shitshow/  # the demo app, wrecked on purpose, and only the tests load it
+skills/how-fucked/scripts/lib/  # a copy of the other skill's files, written by "npm run sync"

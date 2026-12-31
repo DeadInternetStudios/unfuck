@@ -29,7 +29,7 @@ You need Node 22+ and git. Then open your project in your agent. There are two c
 
 | Type this | What you get |
 |---|---|
-| `/how-fucked` | **How fucked am I?** A number from 0 to 100 and a roast. Reads your code, changes nothing |
+| `/how-fucked` | **How fucked am I?** A number from 0 to 100 and a roast. It doesn't touch your code |
 | `/unfuck` | **The unfucking.** It cleans up in small steps, and throws a step out if it breaks your app |
 
 In Codex it's `$how-fucked` and `$unfuck`.
@@ -80,6 +80,22 @@ Ask for the card and you get that picture with your own number on it. It never s
 
 For scale: Express scores 9, Flask 19 and Excalidraw 21. [Every signal and the whole formula](docs/score.md).
 
+### How fucked is Unfuck?
+
+**18 out of 100. Slightly fucked.** Nine errors caught and buried, a drawing script of 818 lines, and three lines of AI leftovers that are really the jokes about AI leftovers. A test fails if this number is a lie.
+
+Count everything in here and it's 70, because the wrecked demo lives in this repo. Which brings us to:
+
+### What should we give a fuck about?
+
+A folder of old mockups can be a disaster, and if your app never loads it, who cares? So before every run your agent asks that question and writes down what doesn't matter, with a reason. [Ours](.unfuckignore) looks like this:
+
+```text
+examples/shitshow/  # the demo app, wrecked on purpose, and only the tests load it
+```
+
+It isn't forever. The agent goes through `.unfuckignore` again on every run, and the tool tells on any line that points at nothing or that your code still mentions. The score always lists what was left out. Leaked keys count everywhere.
+
 It counts the mess you can see: copy-paste, dead code, functions written twice, buried errors, technical debt and AI slop. It has no idea if your app works. Don't chase a zero.
 
 ## Unfuck it
@@ -126,6 +142,7 @@ It'll try. They're all little shits under pressure. So:
 - Edit the flows to get a pass? The hash doesn't match. **Refused.**
 - Drop the flow that keeps failing? **Refused**, or printed in the receipt.
 - Record again after breaking something? It records the **original** code, so the damage shows.
+- Hide the mess in `.unfuckignore` halfway through? **Refused.** Before the start? It's in the receipt, with the excuse.
 - Commit behind the tool's back, or delete a test? **It's in the receipt.**
 
 A truly determined agent could forge the hash too. This stops the lazy ones, and [says so](SECURITY.md#what-the-seal-is-worth).

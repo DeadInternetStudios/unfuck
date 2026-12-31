@@ -6,6 +6,7 @@ import { makeCopy } from './copy.mjs';
 import { browserFor, check } from './flows.mjs';
 import { hash } from './git.mjs';
 import { readSources } from './files.mjs';
+import { IGNORE, leaveOut } from './ignore.mjs';
 import { scan } from './scan.mjs';
 
 const none = (file) => (/\.py$/.test(file) ? 'None' : /\.rb$/.test(file) ? 'nil' : 'null');
@@ -30,8 +31,10 @@ const BREAKS = [
 function plan(root, max) {
   const dead = new Set(scan(root).signals.find((s) => s.id === 'dead').top.map((f) => f.file));
   const byFile = new Map();
-  for (const { file, lines, code, test } of readSources(root)) {
-    if (!code || test || dead.has(file) || /\.config\.|(^|\/)(scripts|migrations)\//.test(file)) continue;
+  const sources = readSources(root);
+  leaveOut(root, sources);
+  for (const { file, lines, code, test, out } of sources) {
+    if (!code || test || out || dead.has(file) || /\.config\.|^scripts\/|(^|\/)migrations\//.test(file)) continue;
     lines.forEach((line, i) => {
       if (/^\s*(\/\/|#|\*|\/\*|import\b|from\b|export \* )/.test(line) || /console\.|require\(/.test(line)) return;
       for (const [what, pattern, make] of BREAKS) {
@@ -56,6 +59,8 @@ export async function sabotage(root, spec, baseline, dir, { commit, max = 12, on
   let bugs = only;
   if (!bugs) {
     const original = await makeCopy(root, { ...spec.app, copy: [] }, commit);
+    // The recording is of the original commit. What to leave out was decided after it.
+    if (fs.existsSync(path.join(root, IGNORE))) fs.copyFileSync(path.join(root, IGNORE), path.join(original.dir, IGNORE));
     try { bugs = plan(original.dir, max * 2 + 200); } finally { original.remove(); }
   }
   const limit = only ? only.length : max;

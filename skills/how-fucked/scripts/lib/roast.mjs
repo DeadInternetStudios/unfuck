@@ -1,3 +1,4 @@
+import { leftOutText } from './ignore.mjs';
 import { level, plural } from './words.mjs';
 
 // Swear at the code. Never at the person.
@@ -32,7 +33,8 @@ function example(signal) {
 export function scoreText(result, { all = false } = {}) {
   const bad = result.signals.filter((s) => s.count > 0).sort((a, b) => b.points - a.points);
   const full = Math.round(result.score / 4);
-  const out = ['', 'How fucked am I?', '', `  ${'█'.repeat(full)}${'░'.repeat(25 - full)}  ${result.score}/100  ${level(result.score)}`, `  ${plural(result.lines, 'line')} of code in ${plural(result.files, 'file')}`, ''];
+  const out = ['', 'How fucked am I?', '', `  ${'█'.repeat(full)}${'░'.repeat(25 - full)}  ${result.score}/100  ${level(result.score)}`, `  ${plural(result.lines, 'line')} of code in ${plural(result.files, 'file')}`, '', ...leftOutText(result.leftOut)];
+  if (!result.files && result.leftOut.length) return ['', 'You left out all of the code. Of course it looks fucking clean.', ''].join('\n');
   if (!result.files) return ['', 'There is no code here. Can\'t get cleaner than fuck all.', ''].join('\n');
   for (const s of bad) {
     out.push(`  ${s.points.toFixed(1).padStart(4)} of ${String(s.most).padEnd(2)}  ${s.label.padEnd(33)}${s.count.toLocaleString('en-US').padStart(6)}   ${example(s)}`);

@@ -3,6 +3,7 @@ let boss = process.env.UNFUCK_BOSS === '1';
 export const setBoss = (on) => { boss = on; };
 
 const CLEAN = [
+  [/\bgives? a fuck\b/gi, 'cares'],
   [/\bclusterfuck\b/gi, 'tangle'],
   [/\bfuck[- ]ups?\b/gi, 'mistake'],
   [/\bfucked up\b/gi, 'broke'],
