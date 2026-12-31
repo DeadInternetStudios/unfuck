@@ -1,0 +1,51 @@
+{
+  "name": "unfuck-skill",
+  "version": "0.1.0",
+  "description": "Your AI made a mess. Unfuck it. A skill and CLI that cleans up a vibe-coded codebase and proves the app still works the same.",
+  "type": "module",
+  "license": "MIT",
+  "author": "DeadInternetStudios",
+  "bin": {
+    "unfuck": "skills/unfuck/scripts/unfuck.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "skills",
+    "docs/*.md"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "lint": "eslint .",
+    "sync": "node scripts/sync.mjs",
+    "art": "node scripts/art.mjs",
+    "test:browser": "node --test \"test/browser/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DeadInternetStudios/unfuck.git"
+  },
+  "homepage": "https://github.com/DeadInternetStudios/unfuck#readme",
+  "bugs": {
+    "url": "https://github.com/DeadInternetStudios/unfuck/issues"
+  },
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "vibe-coding",
+    "refactoring",
+    "technical-debt",
+    "dead-code",
+    "regression-testing",
+    "ai-agents"
+  ],
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "playwright": "^1.65.1"
+  }
+}

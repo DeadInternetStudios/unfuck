@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Invoicely Pro</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <h1>Invoicely Pro</h1>
+    <form id="login">
+      <label>Email <input id="email" type="email"></label>
+      <label>Password <input id="password" type="password"></label>
+      <button type="submit">Log in</button>
+      <p id="login-error" role="alert"></p>
+    </form>
+    <section id="dashboard" hidden>
+      <p id="stats"></p>
+      <table>
+        <thead><tr><th>Client</th><th>Status</th><th>Total</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <form id="new-invoice">
+        <label>Client <input id="client"></label>
+        <label>Amount <input id="amount" inputmode="decimal"></label>
+        <label>Discount % <input id="discount" inputmode="decimal"></label>
+        <button type="submit">Create invoice</button>
+        <p id="invoice-error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

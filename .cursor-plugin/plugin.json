@@ -1,0 +1,20 @@
+{
+  "name": "unfuck",
+  "version": "0.1.0",
+  "description": "Your AI made a mess. Unfuck it. A skill and CLI that cleans up a vibe-coded codebase and proves the app still works the same.",
+  "author": {
+    "name": "DeadInternetStudios",
+    "url": "https://github.com/DeadInternetStudios"
+  },
+  "homepage": "https://github.com/DeadInternetStudios/unfuck",
+  "repository": "https://github.com/DeadInternetStudios/unfuck",
+  "license": "MIT",
+  "keywords": [
+    "refactoring",
+    "technical-debt",
+    "vibe-coding",
+    "dead-code",
+    "regression-testing"
+  ],
+  "skills": "./skills"
+}

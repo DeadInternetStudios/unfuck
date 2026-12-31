@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import test from 'node:test';
+import { scan } from '../skills/unfuck/scripts/lib/scan.mjs';
+import { scoreText } from '../skills/unfuck/scripts/lib/roast.mjs';
+import { project, ROOT } from './helpers.mjs';
+
+const find = (result, id) => result.signals.find((s) => s.id === id);
+const block = Array.from({ length: 9 }, (_, i) => `  const value${i} = readTheThing(source, ${i});`).join('\n');
+
+test('the caps add up to 100, and an empty project scores 0', (t) => {
+  const result = scan(project(t, { 'README.md': '# hi\n' }).dir);
+  assert.equal(result.signals.reduce((n, s) => n + s.most, 0), 100);
+  assert.equal(result.score, 0);
+});
+
+test('each kind of mess is found where it is', (t) => {
+  const key = 'sk_live_' + 'a1B2c3D4e5F6g7H8';
+  const result = scan(project(t, {
+    'package.json': { dependencies: { axios: '1', got: '1', moment: '1', leftpad: '1' } },
+    'index.js': `import './a.js';\nimport './b.js';\nimport axios from 'axios';\nimport got from 'got';\nimport moment from 'moment';\nconst key = '${key}';\ntry { go(); } catch (e) {}\ntry { go(); } catch { /* fine without it */ }\nconsole.log('here');\n// In a real app you would check this\n`,
+    'a.js': `export function formatPrice(x) {\n${block}\n}\n`,
+    'b.js': `export const formatPrice = (x) => {\n${block}\n};\n// const old = 1;\n// if (old) {\n//   go(old);\n// }\n// stop(old);\n`,
+    'helpers-old.js': 'export const x = 1;\n',
+    'only-helpers-old-used-me.js': 'export const y = 1;\n',
+    'FIX_SUMMARY.md': '# Done!\n',
+    '.env': 'STRIPE_SECRET_KEY=abcdefgh12345\n',
+  }).dir);
+  assert.ok(find(result, 'copy-paste').count >= 9);
+  assert.equal(find(result, 'reinvented').top[0].name, 'formatPrice');
+  assert.deepEqual(find(result, 'dead').top.map((f) => f.file).sort(), ['helpers-old.js', 'only-helpers-old-used-me.js']);
+  assert.equal(find(result, 'graveyard').top[0].file, 'helpers-old.js');
+  assert.equal(find(result, 'swallowed').count, 1, 'a catch that explains itself does not count');
+  assert.deepEqual(find(result, 'crowded').top[0].packages, ['axios', 'got']);
+  assert.deepEqual(find(result, 'unused').top.map((u) => u.name), ['leftpad']);
+  assert.equal(find(result, 'leftovers').count, 1);
+  assert.equal(find(result, 'logs').count, 1);
+  assert.equal(find(result, 'commented').count, 5);
+  assert.equal(find(result, 'droppings').count, 1);
+  assert.equal(find(result, 'secrets').count, 2);
+  const text = scoreText(result, { all: true }) + JSON.stringify(result);
+  assert.ok(!text.includes(key) && !text.includes('abcdefgh12345'), 'a secret is never printed');
+});
+
+test('a file reached only by a chain of dead files is dead, one named in a string is not', (t) => {
+  const result = scan(project(t, { 'index.js': 'load("./plugins/" + "sparkle");\n', 'one-a.js': 'import "./one-b.js";\n', 'one-b.js': 'export {};\n', 'lib/sparkle.js': 'export {};\n' }).dir);
+  assert.deepEqual(find(result, 'dead').top.map((f) => f.file).sort(), ['one-a.js', 'one-b.js']);
+});
+
+test('a folder loaded by a computed name is alive, a backup in a routes folder is not', (t) => {
+  const result = scan(project(t, { 'index.js': "import('./exporters/' + kind + '.js');\nimport(`./themes/${name}.js`);\n", 'exporters/pdf.js': 'export {};\n', 'themes/dark.js': 'export {};\n', 'routes/users.js': 'export {};\n', 'routes/users-old.js': 'export {};\n', 'public/shop-backup.js': 'go();\n' }).dir);
+  assert.deepEqual(find(result, 'dead').top.map((f) => f.file).sort(), ['public/shop-backup.js', 'routes/users-old.js']);
+});
+
+test('the shitshow is properly bad, and this tool is not', () => {
+  assert.ok(scan(path.join(ROOT, 'examples/shitshow')).score >= 65);
+  assert.ok(scan(path.join(ROOT, 'skills/unfuck')).score < 25);
+});
