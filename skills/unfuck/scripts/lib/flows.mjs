@@ -11,7 +11,7 @@ const PAGE = ['visit', 'fill', 'click', 'press'];
 const KNOWN = { http: ['http', 'json', 'form', 'body', 'headers', 'save'], run: ['run', 'input', 'compare', 'files', 'timeout'], page: [...PAGE, 'looks'] };
 export const MOVED = 0.0005; // 0.05% of the pixels: a hair of antialiasing passes, a missing button does not
 
-export const stepKind = (step) => ('http' in step ? 'http' : 'run' in step ? 'run' : PAGE.some((k) => k in step) ? 'page' : null);
+const stepKind = (step) => ('http' in step ? 'http' : 'run' in step ? 'run' : PAGE.some((k) => k in step) ? 'page' : null);
 function stepName(step) {
   if ('http' in step) return step.http;
   if ('run' in step) return step.run;
@@ -99,6 +99,9 @@ async function runStep(step, dir, app, saved) {
   return { trouble: done.code === 127 || done.code === 9009 ? `there is no such command: ${step.run}` : done.code === 'timed out' ? `${step.run} never finished` : null, result };
 }
 
+// Null when no flow opens a page, so a project without a browser side never needs Playwright.
+export const browserFor = async (root, spec) => (spec.flows.some((f) => f.steps.some((s) => stepKind(s) === 'page')) ? openBrowser(root) : null);
+
 // Run every flow once in a throwaway copy. "until" sees each step and can stop the run, which is all sabotage needs. The caller owns the browser.
 export async function runFlows(root, spec, { commit = null, copy = null, browser = null, until = null, strict = false } = {}) {
   const place = copy ?? await makeCopy(root, spec.app, commit);
@@ -144,8 +147,7 @@ async function compareStep(want, step, shot, browser) {
 
 // Replay the flows on a tree and compare each step with the recording.
 export async function check(root, spec, baseline, dir, options = {}) {
-  const wantsPage = spec.flows.some((f) => f.steps.some((s) => stepKind(s) === 'page'));
-  const browser = options.browser ?? (wantsPage ? await openBrowser(root) : null);
+  const browser = options.browser ?? await browserFor(root, spec);
   const problems = [];
   try {
     const until = async (f, s, step) => {

@@ -2,9 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { WontStart } from './app.mjs';
-import { openBrowser } from './browser.mjs';
 import { makeCopy } from './copy.mjs';
-import { check, stepKind } from './flows.mjs';
+import { browserFor, check } from './flows.mjs';
 import { hash } from './git.mjs';
 import { readSources } from './files.mjs';
 import { scan } from './scan.mjs';
@@ -61,7 +60,7 @@ export async function sabotage(root, spec, baseline, dir, { commit, max = 12, on
   }
   const limit = only ? only.length : max;
   const free = new Set(excused.map((e) => e.place));
-  const browser = spec.flows.some((f) => f.steps.some((s) => stepKind(s) === 'page')) ? await openBrowser(root) : null;
+  const browser = await browserFor(root, spec);
   const outcome = [];
   let next = 0;
   let counted = 0;

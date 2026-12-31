@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { openBrowser, pixelsMoved } from './browser.mjs';
+import { pixelsMoved } from './browser.mjs';
 import { countMasks, mask } from './compare.mjs';
-import { checkSpec, MOVED, runFlows, shotFile, stepKind } from './flows.mjs';
+import { browserFor, checkSpec, MOVED, runFlows, shotFile } from './flows.mjs';
 import { FLOWS, hash, stateDir } from './git.mjs';
 import { Oops } from './words.mjs';
 
@@ -18,8 +18,7 @@ function readSpec(root) {
 // Record the ORIGINAL code twice. What differs between the two runs changes by itself, so later only its type is compared.
 export async function record(root, commit) {
   const { spec, flowsHash } = readSpec(root);
-  const wantsPage = spec.flows.some((f) => f.steps.some((s) => stepKind(s) === 'page'));
-  const browser = wantsPage ? await openBrowser(root) : null;
+  const browser = await browserFor(root, spec);
   const dir = stateDir(root);
   try {
     const one = await runFlows(root, spec, { commit, browser, strict: true });
