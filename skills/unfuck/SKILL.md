@@ -1,6 +1,6 @@
 ---
 name: unfuck
-description: "Clean up a codebase an AI agent made a mess of, and prove the app still works the same. Use when the user types unfuck, or says: clean up this mess, this code is a disaster, the AI wrecked my project, remove the dead code and duplicates, untangle this, refactor everything without breaking it. It records how the app behaves today, checks that recording by planting bugs, then cleans in small steps and throws out any step that changes the behaviour. Not for adding features or fixing one bug. For only a score, use how-fucked."
+description: "Clean up a codebase an AI agent made a mess of, and prove the app still works the same. Use when the user types unfuck, or says: unfuck my code, clean up this mess, clean up the vibe code, remove the AI slop, the AI wrecked my project, clean up or refactor the codebase, remove dead code and duplicates, pay off the tech debt, untangle this, refactor everything without breaking it. It records how the app behaves today, checks that recording by planting bugs, then cleans in small steps and throws out any step that changes the behaviour. Not for adding features or fixing one bug. For only a score, use how-fucked."
 license: MIT
 compatibility: "Needs Node 22 or newer and git. Browser flows need Playwright, which it finds in the project or in ~/.unfuck. The tool is bundled in scripts/, installs nothing and sends nothing anywhere."
 metadata:

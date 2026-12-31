@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 const VERSION = '0.1.0';
 const HELP = `unfuck ${VERSION}. Your AI made a mess. Unfuck it.
 
-  unfuck score [folder]     How fucked is it? Reads, changes nothing
+  unfuck score [folder]     How fucked am I? Reads, changes nothing
                             --all lists every place, --json is for machines, --card <file.svg> draws it
   unfuck init               Write a starter .unfuck/flows.json
   unfuck start              Record how the app works today, twice, and open a branch

@@ -1,7 +1,7 @@
 {
   "name": "unfuck-skill",
   "version": "0.1.0",
-  "description": "Your AI made a mess. Unfuck it. A skill and CLI that cleans up a vibe-coded codebase and proves the app still works the same.",
+  "description": "How fucked am I? Score a vibe-coded codebase from 0 to 100, then unfuck it. A skill and CLI that cleans up AI slop and throws out any change that breaks the app.",
   "type": "module",
   "license": "MIT",
   "author": "DeadInternetStudios",

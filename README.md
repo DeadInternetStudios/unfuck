@@ -3,7 +3,7 @@
     <source media="(prefers-reduced-motion: reduce) and (min-width: 760px)" srcset="docs/img/hero.lg.still.svg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero.sm.still.svg">
     <source media="(min-width: 760px)" srcset="docs/img/hero.lg.svg">
-    <img src="docs/img/hero.sm.svg" width="840" alt="Unfuck. Your AI made a mess. Unfuck it. A raccoon calmly toasts a marshmallow over a burning dumpster marked PROD">
+    <img src="docs/img/hero.sm.svg" width="840" alt="Unfuck. Rain in an alley at night. A neon sign says UNFUCK. Under it a board asks: how fucked am I? Its needle is deep in the red. A raccoon in a hoodie calmly toasts a marshmallow over a burning dumpster marked PROD">
   </picture>
 </p>
 
@@ -11,11 +11,11 @@
 
 # UNFUCK
 
-**Your AI wrote four login systems and forgot about three of them. Unfuck it.**
+**Your AI wrote four login systems and forgot about three of them<br>Find out how fucked you are, then unfuck it**
 
-A skill for Claude Code, Codex, Cursor and friends. It cleans up the shitshow your agent left behind,<br>replays your app after every change, and throws the change out if anything broke.
+A vibe code cleanup specialist for Claude Code, Codex, Cursor and friends
 
-[Install](#install) · [See it work](#see-it-work) · [How it knows](#how-it-knows-it-didnt-break-your-shit) · [The score](docs/score.md) · [Boss mode](#boss-mode)
+[Install](#install) · [How fucked am I?](#how-fucked-am-i) · [Unfuck it](#unfuck-it) · [How it knows](#how-it-knows-it-didnt-break-your-shit) · [Boss mode](#boss-mode)
 
 </div>
 
@@ -25,22 +25,17 @@ A skill for Claude Code, Codex, Cursor and friends. It cleans up the shitshow yo
 npx skills add DeadInternetStudios/unfuck
 ```
 
-Then open your project in your agent and find out how bad it is:
+You need Node 22+ and git. Then open your project in your agent. There are two commands:
 
-```text
-/how-fucked
-```
+| Type this | What you get |
+|---|---|
+| `/how-fucked` | **How fucked am I?** A number from 0 to 100 and a roast. Reads your code, changes nothing |
+| `/unfuck` | **The unfucking.** It cleans up in small steps, and throws a step out if it breaks your app |
 
-It reads your code, changes nothing, and gives you a number from 0 to 100 and a roast. When you've stopped crying:
-
-```text
-/unfuck
-```
-
-You need Node 22+ and git. In Codex it's `$how-fucked` and `$unfuck`.
+In Codex it's `$how-fucked` and `$unfuck`.
 
 <details>
-<summary>As a Claude Code plugin</summary>
+<summary>As a Claude Code plugin<br>&nbsp;</summary>
 
 ```text
 /plugin install unfuck --marketplace DeadInternetStudios/unfuck
@@ -50,9 +45,52 @@ Needs Claude Code 2.1.275 or later. Plugin skills carry the plugin's name: `/unf
 
 </details>
 
-## See it work
+## How fucked am I?
 
-I took a small invoice app and [fucked it up on purpose](examples/shitshow). Dead databases, the login check pasted nine times, eight packages nobody imports, and two .md files congratulating themselves. Then a fresh agent that knew nothing about it got one word: `/unfuck`. Its fourteen changes were then replayed through version 0.1.0, which is where these numbers come from.
+Go on, ask:
+
+```text
+/how-fucked
+```
+
+This is [a small invoice app](examples/shitshow) I wrecked on purpose. Dead databases, the login check pasted nine times, eight packages nobody imports, and two .md files congratulating themselves:
+
+<p align="center"><img src="docs/img/how-fucked.svg" width="720" alt="How fucked am I? 75 out of 100. Catastrophically fucked. Copy-pasted lines: 295. Files nobody uses: 5. Same function, written again: 12"></p>
+
+> 295 lines of copy-paste. Ctrl+C is not a fucking architecture.
+>
+> payInvoice exists 3 times. The AI forgot it wrote it, then wrote it again. And again, the forgetful fuck.
+
+Ask for the card and you get that picture with your own number on it. It never shows your project's name, so whose mess it was stays your secret.
+
+### The official scale
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/img/level-0.png" width="250" alt="A spotless dumpster with its lid shut and a flower on it"><br><b>0 to 9</b><br>Suspiciously clean</td>
+<td align="center" width="33%"><img src="docs/img/level-1.png" width="250" alt="A shut dumpster with one sheet of paper sticking out"><br><b>10 to 24</b><br>Slightly fucked</td>
+<td align="center" width="33%"><img src="docs/img/level-2.png" width="250" alt="An overflowing dumpster with one small flame"><br><b>25 to 44</b><br>Moderately fucked</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/level-3.png" width="250" alt="A dumpster on fire"><br><b>45 to 64</b><br>Properly fucked</td>
+<td align="center"><img src="docs/img/level-4.png" width="250" alt="A dumpster completely ablaze"><br><b>65 to 84</b><br>Catastrophically fucked</td>
+<td align="center"><img src="docs/img/level-5.png" width="250" alt="A black hole opening above the burning dumpster"><br><b>85 to 100</b><br>Fucked beyond all recognition</td>
+</tr>
+</table>
+
+For scale: Express scores 9, Flask 19 and Excalidraw 21. [Every signal and the whole formula](docs/score.md).
+
+It counts the mess you can see: copy-paste, dead code, functions written twice, buried errors, technical debt and AI slop. It has no idea if your app works. Don't chase a zero.
+
+## Unfuck it
+
+When you've stopped crying:
+
+```text
+/unfuck
+```
+
+I pointed a fresh agent at that invoice app with `/unfuck` and told it nothing about what was wrong. Its fourteen changes were then replayed through version 0.1.0, which is where these numbers come from.
 
 <p align="center"><img src="docs/img/card.svg" width="720" alt="Unfucked: 75 to 13 out of 100. 477 lines gone. 16 flows replayed, same as before. Those flows caught 17 of 20 planted bugs"></p>
 
@@ -92,21 +130,6 @@ It'll try. They're all little shits under pressure. So:
 
 A truly determined agent could forge the hash too. This stops the lazy ones, and [says so](SECURITY.md#what-the-seal-is-worth).
 
-## How fucked is it?
-
-| Score | Verdict |
-|---|---|
-| 0 to 9 | Suspiciously clean |
-| 10 to 24 | Slightly fucked |
-| 25 to 44 | Moderately fucked |
-| 45 to 64 | Properly fucked |
-| 65 to 84 | Catastrophically fucked |
-| 85 to 100 | Fucked beyond all recognition |
-
-For scale: Express scores 9, Flask 19, Excalidraw 21, and [the shitshow](examples/shitshow) 75. [Every signal and the whole formula](docs/score.md).
-
-The score counts mess you can see. It has no idea if your app works. Don't chase a zero.
-
 ## What it won't do
 
 - **Fix your bugs.** It lists them. Fixing one changes what your app does, and that's your call.
@@ -140,12 +163,14 @@ Someone's looking at your screen? `/unfuck boss mode`. Same tool, no swearing: y
 
 **It threw out a good change.** Probably something that differs between runs. It would rather lose a good step than keep a bad one. If it keeps happening, [tell me](https://github.com/DeadInternetStudios/unfuck/issues/new/choose).
 
+**Is it a linter?** No. A linter tells you about line 40. This tells you that lines 40 to 300 are a copy of another file, and then deals with it.
+
 **Why the swearing?** Have you seen your codebase?
 
 ## Contributing
 
 Bugs, new signals and better insults are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). One rule above all: swear at the code, never at the person.
 
-The raccoon was drawn with [Wet Pixels](https://github.com/DeadInternetStudios/wet-pixels). For building the thing properly the first time, there's [100x](https://github.com/DeadInternetStudios/100x-engineer-skill).
+The raccoon, the rain and the black hole were drawn with [Wet Pixels](https://github.com/DeadInternetStudios/wet-pixels). For building the thing properly the first time, there's [100x](https://github.com/DeadInternetStudios/100x-engineer-skill).
 
 [MIT](LICENSE) · Dead Internet Studios

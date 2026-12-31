@@ -67,7 +67,9 @@ function deadFiles(all) {
   const candidates = new Set(all.filter((s) => (SCRIPT.test(s.file) || s.file.endsWith('.py')) && !s.test && !ENTRY_NAME.test(stemOf(s.file)) && (!ENTRY_DIR.test(s.file) || GRAVE.test(stemOf(s.file)))).map((s) => s.file));
   // import('./exporters/' + name) can reach every file in that folder, so all of them are alive.
   for (const s of all.filter((x) => x.code)) {
-    for (const [, folder] of s.text.matchAll(/["'`][^"'`\s]*?([\w@.-]+)\/(?=["'`]\s*\+|\$\{|\*)/g)) {
+    // A star only counts inside a call that loads files. Tailwind and test configs name folders with stars too, and load nothing.
+    const named = [...s.text.matchAll(/["'`][^"'`\s]*?([\w@.-]+)\/(?=["'`]\s*\+|\$\{)/g), ...s.text.matchAll(/\b(?:glob\w*|require\.context)\(\s*\[?\s*["'`][^"'`\s*]*?([\w@.-]+)\/(?=\*)/gi)];
+    for (const [, folder] of named) {
       for (const file of candidates) if (path.posix.basename(path.posix.dirname(file)) === folder) candidates.delete(file);
     }
   }

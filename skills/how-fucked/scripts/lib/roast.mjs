@@ -31,7 +31,8 @@ function example(signal) {
 
 export function scoreText(result, { all = false } = {}) {
   const bad = result.signals.filter((s) => s.count > 0).sort((a, b) => b.points - a.points);
-  const out = ['', 'How fucked is it?', '', `  ${result.score}/100  ${level(result.score)}`, `  ${plural(result.lines, 'line')} of code in ${plural(result.files, 'file')}`, ''];
+  const full = Math.round(result.score / 4);
+  const out = ['', 'How fucked am I?', '', `  ${'█'.repeat(full)}${'░'.repeat(25 - full)}  ${result.score}/100  ${level(result.score)}`, `  ${plural(result.lines, 'line')} of code in ${plural(result.files, 'file')}`, ''];
   if (!result.files) return ['', 'There is no code here. Can\'t get cleaner than fuck all.', ''].join('\n');
   for (const s of bad) {
     out.push(`  ${s.points.toFixed(1).padStart(4)} of ${String(s.most).padEnd(2)}  ${s.label.padEnd(33)}${s.count.toLocaleString('en-US').padStart(6)}   ${example(s)}`);

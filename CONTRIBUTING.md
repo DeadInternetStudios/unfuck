@@ -36,11 +36,11 @@ npm run lint
 
 ## The drawings
 
-They are drawn with [Wet Pixels](https://github.com/DeadInternetStudios/wet-pixels). With a checkout next to this one, Python 3.10+ and Pillow:
+They are drawn with [Wet Pixels](https://github.com/DeadInternetStudios/wet-pixels). With a checkout next to this one, Python 3.10+, Pillow and NumPy:
 
 ```bash
 WP=../wet-pixels/skills/pixel/scripts
-PYTHONPATH="$WP:$WP/wet_pixels" python3 -B scripts/art/dumpster.py /tmp/frames
+PYTHONPATH="$WP" python3 -B scripts/art/scene.py /tmp/frames
 npm run art -- /tmp/frames
 npm run sync
 ```

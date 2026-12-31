@@ -14,6 +14,6 @@ export function runScore(target, values) {
   if (values.json) process.stdout.write(JSON.stringify(result, null, 2) + '\n');
   else print(scoreText(result, { all: values.all }));
   if (!values.card) return;
-  fs.writeFileSync(values.card, card({ before: result.score }));
+  fs.writeFileSync(values.card, card({ before: result.score, signals: result.signals }));
   if (!values.json) print(`Drew it in ${values.card}`);
 }

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
+import { card } from '../skills/unfuck/scripts/lib/card.mjs';
+import { BINS } from '../skills/unfuck/scripts/lib/card-art.mjs';
 import { scan } from '../skills/unfuck/scripts/lib/scan.mjs';
 import { scoreText } from '../skills/unfuck/scripts/lib/roast.mjs';
 import { project, ROOT } from './helpers.mjs';
@@ -50,6 +52,27 @@ test('a file reached only by a chain of dead files is dead, one named in a strin
 test('a folder loaded by a computed name is alive, a backup in a routes folder is not', (t) => {
   const result = scan(project(t, { 'index.js': "import('./exporters/' + kind + '.js');\nimport(`./themes/${name}.js`);\n", 'exporters/pdf.js': 'export {};\n', 'themes/dark.js': 'export {};\n', 'routes/users.js': 'export {};\n', 'routes/users-old.js': 'export {};\n', 'public/shop-backup.js': 'go();\n' }).dir);
   assert.deepEqual(find(result, 'dead').top.map((f) => f.file).sort(), ['public/shop-backup.js', 'routes/users-old.js']);
+});
+
+test('a star keeps a folder alive only in a call that loads files', (t) => {
+  const result = scan(project(t, { 'index.js': "const all = import.meta.glob('./widgets/*.js');\n", 'tailwind.config.js': "module.exports = { content: ['./parts/**/*.js', './widgets/**/*.js'] };\n", 'widgets/clock.js': 'export {};\n', 'parts/slider.js': 'export {};\n' }).dir);
+  assert.deepEqual(find(result, 'dead').top.map((f) => f.file), ['parts/slider.js']);
+});
+
+test('the card shows the score, the picture for its level and nothing about the project', () => {
+  for (const [score, n] of [[0, 0], [9, 0], [10, 1], [44, 2], [45, 3], [75, 4], [85, 5], [100, 5]]) {
+    const svg = card({ before: score, signals: [] });
+    assert.ok(svg.includes(BINS[n]), `${score} shows picture ${n}`);
+    assert.equal(svg.split('data:image/png').length, 2);
+    assert.match(svg, new RegExp(`How fucked am I\\?: ${score} out of 100`));
+    assert.doesNotMatch(svg, /NaN|undefined|null/);
+  }
+  const { signals } = scan(path.join(ROOT, 'examples/shitshow'));
+  const svg = card({ before: 75, signals });
+  assert.match(svg, /Copy-pasted lines: 295/);
+  assert.doesNotMatch(svg, /shitshow|payInvoice|app-backup/);
+  const done = card({ before: 75, after: 13, removed: 477, flows: 16 });
+  assert.ok(done.includes(BINS[4]) && done.includes(BINS[1]));
 });
 
 test('the shitshow is properly bad, and this tool is not', () => {

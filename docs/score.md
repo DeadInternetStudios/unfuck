@@ -40,10 +40,10 @@ Measured with version 0.1.0 on 31 December 2026, on the newest commit of each pr
 |---|---|---|
 | [Express](https://github.com/expressjs/express) at `2b40687` | 4,227 | 9 |
 | [Memos](https://github.com/usememos/memos) at `2f20b8d` | 114,691 | 12 |
-| [Taxonomy](https://github.com/shadcn-ui/taxonomy) at `298a885` | 7,074 | 13 |
 | [Ky](https://github.com/sindresorhus/ky) at `1feef4d` | 4,012 | 17 |
 | [Flask](https://github.com/pallets/flask) at `49943b5` | 8,051 | 19 |
 | [Excalidraw](https://github.com/excalidraw/excalidraw) at `65d0ecd` | 162,387 | 21 |
+| [Taxonomy](https://github.com/shadcn-ui/taxonomy) at `298a885` | 7,074 | 24 |
 | [The shitshow](../examples/shitshow), wrecked on purpose | 862 | **75** |
 
 ## What it gets wrong
